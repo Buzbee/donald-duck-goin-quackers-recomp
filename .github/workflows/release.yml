@@ -84,6 +84,8 @@ jobs:
           mkdir -p roms
           cp rom-src/ddgq.us.z64 roms/ddgq.us.z64
           rm -rf rom-src
+          # Size, first four bytes (80 37 12 40 is a .z64, 37 80 40 12 a .v64, 40 12 37 80 an .n64) and SHA-1, for a mismatch.
+          echo "ddgq.us.z64: $(stat -c%s roms/ddgq.us.z64) bytes, starts $(head -c4 roms/ddgq.us.z64 | od -An -tx1 | tr -d ' \n'), SHA-1 $(sha1sum roms/ddgq.us.z64 | cut -d' ' -f1)"
           [ "$(sha1sum roms/ddgq.us.z64 | cut -d' ' -f1)" = e31a7567d408c890065029ba537f830765b17d94 ] ||
             { echo "::error::ddgq.us.z64 isn't Donald Duck: Goin' Quackers (USA) as a .z64"; exit 1; }
 
@@ -203,6 +205,8 @@ jobs:
           mkdir -p roms
           cp rom-src/ddgq.us.z64 roms/ddgq.us.z64
           rm -rf rom-src
+          # Size, first four bytes (80 37 12 40 is a .z64, 37 80 40 12 a .v64, 40 12 37 80 an .n64) and SHA-1, for a mismatch.
+          echo "ddgq.us.z64: $(stat -c%s roms/ddgq.us.z64) bytes, starts $(head -c4 roms/ddgq.us.z64 | od -An -tx1 | tr -d ' \n'), SHA-1 $(sha1sum roms/ddgq.us.z64 | cut -d' ' -f1)"
           [ "$(sha1sum roms/ddgq.us.z64 | cut -d' ' -f1)" = e31a7567d408c890065029ba537f830765b17d94 ] ||
             { echo "::error::ddgq.us.z64 isn't Donald Duck: Goin' Quackers (USA) as a .z64"; exit 1; }
 
