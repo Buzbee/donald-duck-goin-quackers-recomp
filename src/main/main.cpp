@@ -48,6 +48,12 @@
 #include "recompinput/profiles.h"
 
 #include "ddgq.h"
+#ifndef __EMSCRIPTEN__
+#include "gliden64_packs.hpp"
+#include "notices.hpp"
+#include "save_states.hpp"
+#include "stereo.hpp"
+#endif
 #include "librecomp/game.hpp"
 #include "librecomp/mods.hpp"
 #include "librecomp/helpers.hpp"
@@ -164,6 +170,12 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
 
 void update_gfx(void*) {
     recompinput::handle_events();
+#ifndef __EMSCRIPTEN__
+    dq::stereo::poll_hotkeys();
+    dq::save_states::poll();
+    dq::notices::update();
+    dq::texture_packs::update_unpacking();
+#endif
 }
 
 static SDL_AudioCVT audio_convert;
@@ -474,6 +486,10 @@ void on_launcher_init(recompui::LauncherMenu* menu) {
     const recomp::GameEntry& game = supported_games[0];
     auto game_options_menu = menu->init_game_options_menu(game.game_id, game.mod_game_id, game.display_name, game.thumbnail_bytes);
     game_options_menu->add_default_options();
+#ifndef __EMSCRIPTEN__
+    // Asks about the GLideN64 packs not converted yet, over the launcher.
+    dq::texture_packs::unpack_gliden64_packs();
+#endif
 }
 
 void enable_texture_pack(recomp::mods::ModContext& context, const recomp::mods::ModHandle& mod) {
@@ -651,6 +667,10 @@ int main(int argc, char** argv) {
     };
     auto texture_pack_content_type_id = recomp::mods::register_mod_content_type(texture_pack_content_type);
     recomp::mods::register_mod_container_type("rtz", std::vector{ texture_pack_content_type_id }, false);
+#ifndef __EMSCRIPTEN__
+    // The Mods menu installs .htc and .hts files too, and the unpacking turns them into texture packs.
+    dq::texture_packs::register_file_extensions();
+#endif
 
     // Value-initialized: the runtime calls create_window only while cfg.window_handle is empty.
     recomp::Configuration cfg{};
@@ -664,6 +684,10 @@ int main(int argc, char** argv) {
     cfg.error_handling_callbacks = error_handling_callbacks;
     cfg.threads_callbacks = { .get_game_thread_name = game_thread_name };
     recomp::start(cfg);
+
+#ifndef __EMSCRIPTEN__
+    dq::save_states::wait_for_writes();
+#endif
 
 #ifndef __EMSCRIPTEN__
     NFD_Quit();

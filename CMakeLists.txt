@@ -230,12 +230,39 @@ target_sources(GoinQuackersRecompiled PRIVATE
     ${CMAKE_SOURCE_DIR}/src/game/transition.cpp
     ${CMAKE_SOURCE_DIR}/src/game/widescreen.cpp
 )
+if (NOT EMSCRIPTEN)
+    # Stereoscopic 3D's options (RT64 has no shader to pack two eyes on the web page), save states and their notices.
+    target_sources(GoinQuackersRecompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/stereo.cpp
+        ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
+        ${CMAKE_SOURCE_DIR}/src/game/notices.cpp)
+    # GLideN64 texture packs (.htc, .hts), converted when the player agrees (not on the web page: no mods folder).
+    target_sources(GoinQuackersRecompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/gliden64_packs.cpp)
+endif()
 if (DQ_PATCHES)
     target_sources(GoinQuackersRecompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp)
     # register_patches.cpp includes the patches' section table, which the command above writes in the middle of a
     # build: without this edge an incremental build after a patch moved kept the old table.
     set_source_files_properties(${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp PROPERTIES
         OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/RecompiledPatches/recomp_overlays.inl)
+endif()
+
+# Leia SR (Simulated Reality) glasses-free output. The SDK binding is goinquackers_leia_sr.dll (src/leia/goinquackers_leia_sr.cpp), which
+# RT64 loads at run time from next to the executable: neither the executable nor RT64 links anything of the SDK. It is
+# built against lib/SR-lib (the SDK's CMake package: import libraries only, the SR runtime stays in the player's SR
+# Platform install) and delay-loads the SR DLLs, so it loads, and fails its create() cleanly, on machines without the
+# SR Platform. Windows only; without lib/SR-lib no DLL is built, and the Leia SR mode presents a plain side-by-side pair.
+if (WIN32 AND EXISTS "${CMAKE_SOURCE_DIR}/lib/SR-lib/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/lib/SR-lib ${CMAKE_BINARY_DIR}/SR-lib)
+endif()
+if (SRLIB_FOUND)
+    add_library(goinquackers_leia_sr SHARED ${CMAKE_SOURCE_DIR}/src/leia/goinquackers_leia_sr.cpp)
+    target_include_directories(goinquackers_leia_sr PRIVATE ${CMAKE_SOURCE_DIR}/lib/rt64/src)
+    target_link_libraries(goinquackers_leia_sr PRIVATE SRLib::SR d3d12)
+    target_compile_definitions(goinquackers_leia_sr PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    srlib_apply_delayload(goinquackers_leia_sr)
+    # Built with the game: it lands next to the executable, where RT64 looks for it.
+    add_dependencies(GoinQuackersRecompiled goinquackers_leia_sr)
+    set_target_properties(goinquackers_leia_sr PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 endif()
 
 target_include_directories(GoinQuackersRecompiled PRIVATE

@@ -120,6 +120,22 @@ finding that explains the game's code goes here or beside that code.
 - **Render to RAM.** RT64's exact copy of each frame into RDRAM, on the page too (`main.cpp` says why): the scene
   transition's spiral is the CPU's writes into the frame the RDP drew, after it is drawn, so neither off nor the copy a
   list late fits.
+- **Stereoscopic 3D.** RT64 draws the frame twice (`runtime-patches/rt64-4-*`) and decides by each projection which of the
+  two it is: a perspective one is the world and is shifted for the eye, an orthographic one is the HUD, the menus and the
+  transitions and goes where HUD Depth says. The game tells it nothing, as the game builds its projections from the
+  camera and a bare perspective (The camera): so nothing here marks a sky, and a sky drawn with a perspective projection
+  is shifted as the world is. `src/game/stereo.cpp` has the options, the hotkeys and the eye's aspect ratio, which
+  `widescreen.cpp` takes for Expand (RT64 draws each eye at its own shape: half the window's with SbS Full, the window's
+  capped at 16:9 with the others). Leia SR (Windows) is offered: RT64 loads `goinquackers_leia_sr.dll` from next to the executable (`src/leia/goinquackers_leia_sr.cpp`, built against `lib/SR-lib` when it's there; without the DLL or the SR Platform the mode shows side by side). Written without running the game; what it looks like with this game's interpolation (`rt64-1`) has not been seen.
+
+- **Texture packs.** RT64 finds a replacement by a hash of the texture's TMEM contents. A pack made for GLideN64 names
+  its textures by their Rice hash instead, so `runtime-patches/rt64-7-*` makes RT64 work the Rice name out as each texture
+  loads (the replacement database's `autoPath: rice`) and the pack needs nothing dumped. The hash is the game-independent
+  one of Rice and GLideN64, over the texture's bytes and palette; `tools/texture_packs/` converts the packs. Written
+  without running the game: whether a Rice name matches a Goin' Quackers texture has not been seen.
+  `src/game/gliden64_packs.cpp` takes a `.htc` or `.hts` straight from the Mods menu (RecompFrontend's installer copies it
+  in, `RecompFrontend-5-*`) and converts it, when the player agrees, into a Rice-named PNG pack with an `rt64.json` whose
+  auto path is Rice, on worker threads with the progress on the main thread; its header has the file formats.
 - **Testing.** `--boot` starts the game from the launcher's first frame once the ROM is stored (`--boot-after
   <seconds>` that long after it, as a player who leaves the launcher open), `--window <w>x<h>`
   sizes the window, `--input <file>` plays port 1 from a script of timed button states and changes of level, as the

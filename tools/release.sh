@@ -111,11 +111,14 @@ windows)
     rm -rf "$stage" "$stage.zip" "$stage.pdb" "$stage.pdb.commit"
     mkdir -p "$stage"
     cp "$build"/{GoinQuackersRecompiled.exe,SDL2.dll,dxil.dll,dxcompiler.dll} recompcontrollerdb.txt recomplauncher.json LICENSE "$stage"/
+    # The Leia SR weaver's binding, when the SR SDK (lib/SR-lib) was there to build it.
+    if [ -e "$build/goinquackers_leia_sr.dll" ]; then cp "$build/goinquackers_leia_sr.dll" "$stage"/; fi
     cp "$build/GoinQuackersRecompiled.pdb" "$stage.pdb"
     echo "$commit" > "$stage.pdb.commit"
     cp -r assets "$stage"/
-    # CMake's own zip, so packing needs nothing the build doesn't.
-    (cd out && cmake -E tar cf "$name-windows-x64.zip" --format=zip "$name-windows-x64")
+    # CMake's own zip, so packing needs nothing the build doesn't. The files sit at the zip's root: Windows' Extract All
+    # makes the folder named after the zip, so a folder inside the zip would unpack as <name>/<name>/.
+    (cd "$stage" && cmake -E tar cf "../$name-windows-x64.zip" --format=zip -- *)
     echo "$commit" > "$stage.zip.commit"
     echo "$stage.zip ($(du -h "$stage.zip" | cut -f1))"
     ;;

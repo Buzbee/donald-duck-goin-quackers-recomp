@@ -1,5 +1,5 @@
-# Patches lib/rt64, lib/N64ModernRuntime and lib/RecompFrontend: N64Recomp-browser's patches/ (its apply.cmake), then
-# this game's own changes to them on top, runtime-patches/<project>-<n>-*.patch in order of name (README.md here).
+# Patches lib/rt64 (and plume, its own submodule), lib/N64ModernRuntime and lib/RecompFrontend: N64Recomp-browser's patches/ (its apply.cmake), then
+# this game's own changes to them on top, runtime-patches/<project>-<n>-*.patch in order of name, numbers as numbers (README.md here).
 # Doing it again changes nothing.
 #
 # The game's are taken out first and put back after: N64Recomp-browser's check that its patch is in, for a checkout it
@@ -10,18 +10,28 @@
 #   include(runtime-patches/apply.cmake)          and dq_apply_patches() (CMakeLists.txt)
 
 set(DQ_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
+# The folder a patch's project is in: plume is rt64's own submodule, the others are in lib/.
+function(dq_project_dir root project out)
+    if (project STREQUAL "plume")
+        set(${out} "${root}/lib/rt64/src/contrib/plume" PARENT_SCOPE)
+    else()
+        set(${out} "${root}/lib/${project}" PARENT_SCOPE)
+    endif()
+endfunction()
+
 include("${DQ_ROOT}/lib/N64Recomp-browser/patches/apply.cmake")
 
 function(dq_apply_patches)
     get_filename_component(root "${DQ_ROOT}" ABSOLUTE)
     file(GLOB patches "${root}/runtime-patches/*.patch")
-    list(SORT patches)
+    list(SORT patches COMPARE NATURAL)
     list(REVERSE patches)
     foreach (patch IN LISTS patches)
         get_filename_component(name "${patch}" NAME)
         string(REGEX REPLACE "-[0-9]+-.*" "" project "${name}")
+        dq_project_dir("${root}" "${project}" project_dir)
         execute_process(COMMAND git apply --whitespace=nowarn --reverse "${patch}"
-            WORKING_DIRECTORY "${root}/lib/${project}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
+            WORKING_DIRECTORY "${project_dir}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
     endforeach()
     list(REVERSE patches)
 
@@ -30,10 +40,11 @@ function(dq_apply_patches)
     foreach (patch IN LISTS patches)
         get_filename_component(name "${patch}" NAME)
         string(REGEX REPLACE "-[0-9]+-.*" "" project "${name}")
+        dq_project_dir("${root}" "${project}" project_dir)
         execute_process(COMMAND git apply --whitespace=nowarn "${patch}"
-            WORKING_DIRECTORY "${root}/lib/${project}" RESULT_VARIABLE result ERROR_VARIABLE error)
+            WORKING_DIRECTORY "${project_dir}" RESULT_VARIABLE result ERROR_VARIABLE error)
         if (NOT result EQUAL 0)
-            message(FATAL_ERROR "${name} doesn't apply to lib/${project}:\n${error}")
+            message(FATAL_ERROR "${name} doesn't apply to ${project_dir}:\n${error}")
         endif()
     endforeach()
 endfunction()

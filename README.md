@@ -50,6 +50,54 @@ of the ROM, then create a BPS from the original ROM to the patched one. A hack t
 work this way: the code is recompiled from the original ROM, and the boot segment (ROM 0x1000 to 0x1DDF0, code and
 data) is in memory before the patch is applied.
 
+## Stereoscopic 3D
+
+An option, Off by default (Settings > Graphics): the game is drawn once for each eye and packed for the display, as
+side by side (squeezed or full), top and bottom, cross-eye, row, column or checkerboard interlaced (and row interlaced
+reversed), red/cyan anaglyph, or (Windows, D3D12, SR Platform installed) Leia SR glasses-free weaving. Stereo Separation sets the depth strength and Stereo Convergence the distance that sits
+on the screen, Auto Convergence pulls the screen plane in when something would pop out too far (Comfort Target says how
+far), HUD Depth places the HUD, the dialogs and the text, and Ghost Reduction and 3D Gamma tune the picture for the
+display. Ctrl or Alt with the arrows and Page Up and Page Down change the separation, the convergence and the HUD depth
+while you play. It roughly doubles the GPU's work and turns MSAA off. It isn't on the web page. It plays as the console does with it Off. The rendering is Super Mario
+64: Recompiled's (`runtime-patches/`), and the game's own part is `src/game/stereo.cpp` (and `src/leia/` for Leia SR).
+
+## Save states
+
+An option, Original (off) by default (Settings > Graphics > Save States): Save State, Load State and Next Save State Slot
+are bound in Settings > Controls > Hotkeys, F5, F7 and F6 by default, and on a controller both triggers save, both bumpers
+load and the left stick's click with the D-pad right picks the next slot (9 slots). Binding both controller slots of an
+action makes a two-button combo, pressed together or with the first held (Graphics: the three combo options). A state
+is a file in the `savestates` folder beside the settings; it holds the game's memory, its threads and its clock, not the
+game's own save file. Save State Notifications turns off the lines saying one was saved or loaded. It isn't on the web
+page. The runtime's part is `runtime-patches/`, the game's own `src/game/save_states.cpp`.
+
+## Texture packs
+
+Packs go in the `mods` folder as `.rtz` files. A pack whose textures have GLideN64 (Rice) names, with `"autoPath": "rice"`
+in its `rt64.json`, needs no dumped textures: RT64 works out each texture's Rice name as the game loads it
+(`runtime-patches/rt64-7-rice-hash-live-matching.patch`). An `x` in place of both the format and the size matches any
+(`DONALD DUCK#0123ABCD#x#x_all.png`), for packs made from old `.htc` caches, which don't record them. Entries listed in
+`rt64.json` come first.
+
+A GLideN64 pack (a `.htc` cache, old or current, or a `.hts` storage) needs no tool: install it from the Mods menu
+(Install Mods, or drop the file onto the menu) or put it in the `mods` folder. When the launcher opens, or the Mods
+menu is refreshed, a prompt asks whether to convert it, whether to upscale it (None, 2x or 4x with a bicubic filter, 4x
+being large) and whether to make a folder or an `.rtz`, then converts it once and turns it on like any mod. An older
+`.htc`, which doesn't record each texture's format and size, becomes a larger pack that matches any. It can't be done
+while a game is running.
+
+The scripts in [`tools/texture_packs/`](tools/texture_packs/) make such packs from the command line from a GLideN64 `.htc` cache (the old
+format or the current one) or a zip of Rice-named PNGs, optionally upscaled 4x with
+[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its `realesrgan-ncnn-vulkan` program), with only Python's
+standard library:
+
+```bash
+python tools/texture_packs/htc_to_rtz.py pack.htc output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/zip_to_rtz.py pack.zip output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/old_htc_to_pack.py pack.htc "output folder"   # a folder instead of an .rtz
+python tools/texture_packs/upscale_pack.py "pack folder" "new folder" path/to/realesrgan-ncnn-vulkan
+```
+
 ## Building
 
 You need that ROM at `roms/ddgq.us.z64`. On Windows: LLVM's clang-cl, CMake 3.31 and Ninja, and a clang

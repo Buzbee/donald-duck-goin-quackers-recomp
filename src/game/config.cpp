@@ -13,6 +13,11 @@
 #include "recompui/config.h"
 #include "util/file.h"
 #include "ddgq.h"
+#ifndef __EMSCRIPTEN__
+#include "notices.hpp"
+#include "save_states.hpp"
+#include "stereo.hpp"
+#endif
 
 // The stock defaults put the C buttons on the arrow keys and leave the stick on WASD alone. Here the arrows are a second
 // stick (walking and menus, like WASD) and the C buttons move to a T/F/G/H diamond; a pad's D-pad moves the stick as well
@@ -59,8 +64,19 @@ void dq::init_config() {
     general_options.has_rumble_strength = true;
     dq::add_newscast_option(recompui::config::create_general_tab(general_options));
     recompui::config::create_controls_tab();
-    recompui::config::create_graphics_tab();
+    recomp::config::Config& graphics = recompui::config::create_graphics_tab();
+#ifndef __EMSCRIPTEN__
+    // Not on the web page: its RT64 has no shader to pack two eyes into one frame.
+    dq::stereo::add_graphics_options(graphics);
+    // Save states, on the Controls tab's hotkeys (the web page has no folder to keep them in).
+    dq::save_states::add_graphics_options(graphics);
+#endif
     recompui::config::create_sound_tab();
     recompui::config::create_mods_tab();
     recompui::config::finalize();
+
+    // The saved stereo settings, to the renderer before the first frame.
+#ifndef __EMSCRIPTEN__
+    dq::stereo::push_config_to_renderer();
+#endif
 }

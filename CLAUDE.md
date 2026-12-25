@@ -22,7 +22,8 @@ This repo is the game: its recompilation, the hooks and patches over it, the des
 - `src/`: RecompFrontend's main (`src/main/main.cpp`, with the GameEntry), the code sections it gives the runtime
   (`src/main/register_overlays.cpp`), the natives the patches call (`src/game/recomp_api.cpp`), the Controller Pak manager's font
   (`src/game/pak_manager.cpp`), the libultra functions the runtime lacks (`src/game/libultra.cpp`), the newscast's
-  skip (`src/game/newscast.cpp`), the settings, and on Windows a stack trace on a crash (`src/main/crash_trace.cpp`).
+  skip (`src/game/newscast.cpp`), Stereoscopic 3D's options (`src/game/stereo.cpp`, with `src/leia/` for Leia SR), save
+  states (`src/game/save_states.cpp`, `notices.cpp`), GLideN64 texture packs (`src/game/gliden64_packs.cpp`), the settings, and on Windows a stack trace on a crash (`src/main/crash_trace.cpp`).
 - `lib/`: upstream `rt64`, `N64ModernRuntime` and `RecompFrontend` at the commits N64Recomp-browser's web forks are
   built on, and `N64Recomp-browser` at a release tag. The web support every recomp's page shares is developed and
   documented there; `tools/build_n64recomp.sh` and `CMakeLists.txt` apply its `patches/` to the other three, and

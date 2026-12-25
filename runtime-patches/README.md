@@ -16,3 +16,42 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   its pixel size is shown from RAM, as when RT64 has none there: the VI gives it none of the CPU's changes, and it held
   a picture from before. The scene transition, which draws its spiral into the last frame from the CPU, could show that
   frame still and cut to black, or stop partway (Rayman 2, the same code, did).
+- `rt64-4-stereoscopic-3d.patch`: stereoscopic 3D, from Super Mario 64: Recompiled's (its `rt64-0001`), made over this
+  game's `rt64-1` and `rt64-3`: a second pass per frame for the other eye, the per-eye projections (a perspective one is
+  the world and gets the full shift, an orthographic one is the HUD), the compose paths for each packing, and the
+  depth sampling Auto Convergence reads. Its Leia SR path loads a weaver DLL from the program's folder (`goinquackers_leia_sr.dll` after
+  `rt64-8`, built from `src/leia/goinquackers_leia_sr.cpp` against `lib/SR-lib`).
+- `rt64-5-stereo-right-eye-fallback.patch`: a frame with no interpolation target draws the right eye into the last color
+  image it drew, so that eye isn't left empty (the first frames after a start, some screens).
+- `rt64-6-stereo-fallback-shown-image.patch`: the image that fallback draws the right eye into is the one the present
+  shows as the left eye.
+- `plume-1-image-to-buffer-readback.patch`: a texture-to-buffer copy on Vulkan and D3D12, which Auto Convergence reads
+  the depth with (plume is rt64's own submodule, `lib/rt64/src/contrib/plume`).
+- `RecompFrontend-1-stereoscopic-3d.patch`: the stereoscopic 3D settings reach the renderer
+  (`recompui::renderer::set_stereo_config`), the menu is shown in both halves of a split screen, and its mouse follows.
+- `RecompFrontend-2-launcher-hover.patch`: the launcher menu lets go of the mouse hover when the controller takes over, so two
+  options no longer look selected (the cursor hasn't moved, so RmlUi still has the element under it hovered while the
+  focus moves on).
+- `N64ModernRuntime-2-save-states.patch`: the runtime takes a save state at a safe point, when every game thread but the
+  running one waits, and loads one where every thread is where it was in the state (ultramodern/save_states.hpp tells how);
+  with the graphics queue and the RSP's done message kept in step so a load doesn't leave the game waiting.
+- `N64ModernRuntime-3-save-states-patch-memory.patch`: the patches' memory past the game's 8 MB (what the interpolation
+  and the other patches keep) is in a state too.
+- `RecompFrontend-3-save-state-hotkeys.patch`: Save State, Load State and Next Save State Slot in the Controls tab's
+  Hotkeys section (F5, F7 and F6 by default), the controller's two binding slots of each making a combo.
+- `RecompFrontend-4-extra-controller-buttons.patch`: the stick clicks and the D-pad can be bound for those combos.
+- `rt64-8-leia-sr-dll-name.patch`: the Leia SR weaver's DLL and its C ABI are named for this game (`goinquackers_leia_sr.dll`,
+  `goinquackers_leia_sr_get_api`) instead of Super Mario 64's and the other games', so the games' DLLs can't be mixed up.
+- `rt64-7-rice-hash-live-matching.patch`: RT64 works out a texture's GLideN64 (Rice) name as the game loads it, and finds a
+  pack's replacement by it when the pack's `rt64.json` has `"autoPath": "rice"`, so a pack made for GLideN64 needs no
+  dumped textures. From Banjo-Tooie Recompiled's, made over this game's `rt64-1` and `rt64-3`.
+- `RecompFrontend-5-game-file-extensions.patch`: a file the game handles itself, here a GLideN64 `.htc` or `.hts`, is
+  copied into the mods folder as it is by the Mods menu's installer (`recompui::register_mod_file_extension`), where it
+  rejected anything but a zip ("is not a valid zip or mod"), and the game is called before the menu rescans the mods
+  folder (`register_mod_scan_callback`), where it starts converting a new pack.
+- `rt64-9-stereo-right-eye-current.patch`: a frame whose workload ran no right-eye pass (the first screens after a start, a
+  screen drawn without a workload stereo can draw again) is shown with the left eye in both halves, instead of the right
+  eye's stale or empty image.
+- `rt64-10-stereo-left-only-for-cpu-framebuffers.patch`: a picture the CPU wrote (the game's own framebuffer, as the first title
+  screens, or a framebuffer it wrote into, as a transition) is shown with the left eye in both halves: the right eye's
+  pass doesn't have those writes and showed black.
