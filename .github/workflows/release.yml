@@ -72,6 +72,14 @@ jobs:
           ROM_REPO_TOKEN: ${{ secrets.ROM_REPO_TOKEN }}
         run: |
           [ -n "$ROM_REPO" ] && [ -n "$ROM_REPO_TOKEN" ] || { echo "::error::the secrets ROM_REPO and ROM_REPO_TOKEN aren't set (see the top of this file)"; exit 1; }
+          # A secret pasted with a space or a newline, as a URL or with ".git" still names the repository.
+          ROM_REPO="$(printf %s "$ROM_REPO" | tr -d '[:space:]' | sed -E 's#^(https://)?github\.com/##; s#\.git$##')"
+          ROM_REPO_TOKEN="$(printf %s "$ROM_REPO_TOKEN" | tr -d '[:space:]')"
+          # What GitHub says to the token, so a failure names its cause (the repository's name is masked in the log).
+          for path in "repos/$ROM_REPO" "repos/$ROM_REPO/contents/ddgq.us.z64"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ROM_REPO_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/$path")
+            echo "GitHub API ${path##*/}: HTTP $code (200 reachable, 401 token refused, 403 no access or rate limited, 404 no such repository or file for this token)"
+          done
           git clone -q --depth 1 "https://x-access-token:$ROM_REPO_TOKEN@github.com/$ROM_REPO.git" rom-src
           mkdir -p roms
           cp rom-src/ddgq.us.z64 roms/ddgq.us.z64
@@ -183,6 +191,14 @@ jobs:
           ROM_REPO_TOKEN: ${{ secrets.ROM_REPO_TOKEN }}
         run: |
           [ -n "$ROM_REPO" ] && [ -n "$ROM_REPO_TOKEN" ] || { echo "::error::the secrets ROM_REPO and ROM_REPO_TOKEN aren't set (see the top of this file)"; exit 1; }
+          # A secret pasted with a space or a newline, as a URL or with ".git" still names the repository.
+          ROM_REPO="$(printf %s "$ROM_REPO" | tr -d '[:space:]' | sed -E 's#^(https://)?github\.com/##; s#\.git$##')"
+          ROM_REPO_TOKEN="$(printf %s "$ROM_REPO_TOKEN" | tr -d '[:space:]')"
+          # What GitHub says to the token, so a failure names its cause (the repository's name is masked in the log).
+          for path in "repos/$ROM_REPO" "repos/$ROM_REPO/contents/ddgq.us.z64"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ROM_REPO_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/$path")
+            echo "GitHub API ${path##*/}: HTTP $code (200 reachable, 401 token refused, 403 no access or rate limited, 404 no such repository or file for this token)"
+          done
           git clone -q --depth 1 "https://x-access-token:$ROM_REPO_TOKEN@github.com/$ROM_REPO.git" rom-src
           mkdir -p roms
           cp rom-src/ddgq.us.z64 roms/ddgq.us.z64
