@@ -41,8 +41,12 @@ This repo is the game: its recompilation, the hooks and patches over it, the des
   from the ROM is committed but `syms/`'s names, addresses and sizes. The icon (`icons/icon.svg`, the launcher's
   thumbnail and the program's icon by `tools/icon.py`) is drawn for the project from plain shapes: no logo, character or
   picture from the game.
-- The desktop releases are built where the ROM is, by `tools/release.sh` (its header says how), and published to
-  GitHub Releases with their notes in `releases/`.
+- The desktop releases are built where the ROM is, by `tools/release.sh` (its header says how) or by `release.yml`. A push
+  to `main` makes `release.yml` replace the one GitHub release, "Rolling Release" (tag `rolling`), with the Windows zip,
+  its .pdb and the Linux archive; there are no version tags. Started by hand on any branch it builds the files as
+  workflow artifacts only (Windows alone unless `windows_only` is unticked), each uploaded as it is, not zipped again.
+  CI (`ci.yml`, on pull requests) has no ROM. The one workflow that has it is `release.yml`: it reads the ROM from a
+  private repository by secrets, has no pull request trigger and pushes only on `main`, and its zip holds no ROM.
 - The scope is the game as it plays, plus what a web page needs (RT64 interpolation to the display's rate, resolution
   Auto), plus modern enhancements: each an option with an Original value that plays as the console does, none
   changing how the game plays. USA only.
